@@ -1,0 +1,463 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg: #10131a;
+    --panel: #171b26;
+    --panel-2: #1e2330;
+    --line: #2a3040;
+    --text: #e7e9f0;
+    --text-dim: #8891a5;
+    --accent: #4fd1c5;      /* English mode */
+    --accent-hi: #f2b84b;   /* Hindi mode */
+    --accent-cur: #4fd1c5;
+    --err: #ff6b6b;
+    --ok: #6ee7a7;
+  }
+
+  * { box-sizing: border-box; }
+
+  .ce-root {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    padding: 28px 20px 40px;
+    min-height: 100%;
+    border-radius: 14px;
+  }
+
+  .ce-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .ce-title-block .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-cur);
+    transition: color .3s ease;
+    margin-bottom: 6px;
+  }
+
+  .ce-title-block h1 {
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .ce-title-block p {
+    color: var(--text-dim);
+    font-size: 13.5px;
+    margin: 6px 0 0;
+    max-width: 46ch;
+  }
+
+  .ce-toggle {
+    display: flex;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .ce-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+
+  .ce-toggle button.active {
+    background: var(--accent-cur);
+    color: #0b0d13;
+    font-weight: 700;
+  }
+
+  .ce-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  @media (min-width: 880px) {
+    .ce-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .ce-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ce-panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ce-panel-head span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .ce-textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 16px;
+    resize: vertical;
+    min-height: 260px;
+  }
+  .ce-textarea::placeholder { color: #4a5266; }
+
+  .ce-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--panel-2);
+  }
+
+  .ce-btn {
+    background: var(--accent-cur);
+    color: #0b0d13;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .ce-btn:hover { transform: translateY(-1px); }
+  .ce-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .ce-hint {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .ce-output {
+    min-height: 260px;
+    max-height: 560px;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+
+  .ce-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 260px;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    padding: 0 24px;
+  }
+
+  .ce-badges {
+    display: flex;
+    gap: 8px;
+    padding: 14px 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .ce-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+  }
+  .ce-badge.lang { color: var(--accent-cur); border-color: var(--accent-cur); }
+  .ce-badge.ok { color: var(--ok); border-color: var(--ok); }
+  .ce-badge.err { color: var(--err); border-color: var(--err); }
+
+  .ce-error-summary {
+    margin: 12px 16px 0;
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.35);
+    color: #ffb4b4;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .ce-line-row {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+  .ce-line-row:last-child { border-bottom: none; }
+
+  .ce-line-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-cur);
+    padding-top: 3px;
+    text-align: right;
+  }
+
+  .ce-line-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    background: var(--panel-2);
+    padding: 6px 8px;
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre;
+    border-left: 2px solid var(--accent-cur);
+  }
+
+  .ce-line-explain {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    padding-top: 2px;
+  }
+
+  .ce-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 260px;
+    gap: 10px;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .ce-spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2.5px solid var(--line);
+    border-top-color: var(--accent-cur);
+    animation: ce-spin 0.8s linear infinite;
+  }
+  @keyframes ce-spin { to { transform: rotate(360deg); } }
+
+  .ce-footer-note {
+    margin-top: 16px;
+    font-size: 11.5px;
+    color: #4a5266;
+    text-align: center;
+  }
+</style>
+
+<div class="ce-root">
+  <div class="ce-header">
+    <div class="ce-title-block">
+      <div class="eyebrow" id="ceEyebrow">explanation mode: english</div>
+      <h1>Code Explainer</h1>
+      <p>Paste any block of code. It auto-detects the language, flags errors, and explains it line by line.</p>
+    </div>
+    <div class="ce-toggle" id="ceToggle">
+      <button id="ceBtnEn" class="active">English</button>
+      <button id="ceBtnHi">हिंदी</button>
+    </div>
+  </div>
+
+  <div class="ce-grid">
+    <div class="ce-panel">
+      <div class="ce-panel-head"><span>Your code</span><span id="ceCharCount">0 chars</span></div>
+      <textarea id="ceInput" class="ce-textarea" placeholder="Paste your code here... (any language)"></textarea>
+      <div class="ce-actions">
+        <button id="ceExplainBtn" class="ce-btn">Explain Code</button>
+        <span class="ce-hint">Auto-detects language &amp; checks for errors</span>
+      </div>
+    </div>
+
+    <div class="ce-panel">
+      <div class="ce-panel-head"><span>Explanation</span></div>
+      <div class="ce-output" id="ceOutput">
+        <div class="ce-empty">Line-by-line explanation will appear here once you click "Explain Code".</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-footer-note">Demo build — powered by the Claude API. In your final project this call will go through your own backend.</div>
+</div>
+
+<script>
+(function(){
+  const root = document;
+  const btnEn = root.getElementById('ceBtnEn');
+  const btnHi = root.getElementById('ceBtnHi');
+  const eyebrow = root.getElementById('ceEyebrow');
+  const input = root.getElementById('ceInput');
+  const charCount = root.getElementById('ceCharCount');
+  const explainBtn = root.getElementById('ceExplainBtn');
+  const output = root.getElementById('ceOutput');
+
+  let mode = 'english'; // or 'hindi'
+
+  function setAccent(m){
+    const el = document.querySelector('.ce-root').closest('body') || document.body;
+    const val = m === 'hindi' ? getComputedStyle(document.documentElement).getPropertyValue('--accent-hi') : getComputedStyle(document.documentElement).getPropertyValue('--accent');
+    document.documentElement.style.setProperty('--accent-cur', m === 'hindi' ? 'var(--accent-hi)' : 'var(--accent)');
+  }
+
+  function updateToggleUI(){
+    btnEn.classList.toggle('active', mode === 'english');
+    btnHi.classList.toggle('active', mode === 'hindi');
+    eyebrow.textContent = mode === 'hindi' ? 'explanation mode: hindi' : 'explanation mode: english';
+    setAccent(mode);
+  }
+
+  btnEn.addEventListener('click', () => { mode = 'english'; updateToggleUI(); });
+  btnHi.addEventListener('click', () => { mode = 'hindi'; updateToggleUI(); });
+
+  input.addEventListener('input', () => {
+    charCount.textContent = input.value.length + ' chars';
+  });
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;');
+  }
+
+  function renderLoading(){
+    output.innerHTML = `
+      <div class="ce-loading">
+        <div class="ce-spinner"></div>
+        <div>Reading your code and preparing the explanation...</div>
+      </div>`;
+  }
+
+  function renderEmpty(msg){
+    output.innerHTML = `<div class="ce-empty">${escapeHtml(msg)}</div>`;
+  }
+
+  function renderResult(data){
+    const hasErrors = !!data.hasErrors;
+    let html = `<div class="ce-badges">
+      <span class="ce-badge lang">${escapeHtml(data.language || 'Unknown')}</span>
+      <span class="ce-badge ${hasErrors ? 'err' : 'ok'}">${hasErrors ? 'Errors found' : 'No errors'}</span>
+    </div>`;
+
+    if (hasErrors && data.errorSummary) {
+      html += `<div class="ce-error-summary">${escapeHtml(data.errorSummary)}</div>`;
+    }
+
+    if (Array.isArray(data.lines) && data.lines.length){
+      html += `<div style="margin-top:10px;">`;
+      data.lines.forEach(line => {
+        html += `
+          <div class="ce-line-row">
+            <div class="ce-line-num">${escapeHtml(String(line.lineNumber ?? ''))}</div>
+            <div>
+              <div class="ce-line-code">${escapeHtml(line.code ?? '')}</div>
+              <div class="ce-line-explain">${escapeHtml(line.explanation ?? '')}</div>
+            </div>
+          </div>`;
+      });
+      html += `</div>`;
+    }
+
+    output.innerHTML = html;
+  }
+
+  function stripFences(text){
+    return text.replace(/```json/gi, '').replace(/```/g, '').trim();
+  }
+
+  async function explainCode(){
+    const code = input.value.trim();
+    if (!code){
+      renderEmpty('Paste some code first, then click "Explain Code".');
+      return;
+    }
+
+    explainBtn.disabled = true;
+    renderLoading();
+
+    const languageInstruction = mode === 'hindi'
+      ? 'Hindi, written in Devanagari script'
+      : 'English';
+
+    const prompt = `You are a code explanation assistant for a student project.
+
+Given the code block below, respond with ONLY a valid JSON object (no markdown fences, no preamble, no extra text). The JSON must have this exact shape:
+
+{
+  "language": "detected programming language name",
+  "hasErrors": true or false,
+  "errorSummary": "if hasErrors is true, a clear explanation of the error(s) and how to fix them, written in ${languageInstruction}; otherwise an empty string",
+  "lines": [
+    { "lineNumber": 1, "code": "the exact original line of code", "explanation": "a simple, student-friendly explanation of this line, written in ${languageInstruction}" }
+  ]
+}
+
+Rules:
+- Detect the programming language automatically.
+- Include every non-empty line of code from the input, in order, in the "lines" array.
+- Keep each line's explanation concise (1-2 sentences) but clear enough for a beginner student to understand.
+- All explanation text (errorSummary and each line's explanation) must be written in ${languageInstruction}. Do not mix languages.
+- Do not include any text outside the JSON object.
+
+Code:
+${code}`;
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 4000,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+
+      const data = await response.json();
+      const textBlock = (data.content || []).map(b => b.text || '').join('\\n');
+      const clean = stripFences(textBlock);
+      const parsed = JSON.parse(clean);
+      renderResult(parsed);
+    } catch (err) {
+      console.error('Code Explainer error:', err);
+      renderEmpty('Something went wrong while explaining the code. Please try again.');
+    } finally {
+      explainBtn.disabled = false;
+    }
+  }
+
+  explainBtn.addEventListener('click', explainCode);
+  updateToggleUI();
+})();
+</script>
